@@ -1,0 +1,9 @@
+# Netlify: static frontend only — API & database stay on Railway.
+# Set "Publish directory" to repo root (.) if this file lives next to index.html.
+
+[build]
+  publish = "."
+  # Tidak perlu build command untuk HTML/CSS/JS statis
+
+[build.environment]
+  NODE_VERSION = "20"

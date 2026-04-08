@@ -1,0 +1,59 @@
+   <nav class="flex justify-center items-center h-16 border-b border-black/5 dark:border-white/10 relative">
+    <div class="flex gap-10 text-[11px] font-extrabold uppercase tracking-[0.15em]">
+        
+       <div class="relative group">
+    <a href="#" class="nav-link hover:text-[#03b9a0] transition" style="text-transform: none !important;">For You</a>
+    <div class="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-48 bg-white/70 dark:bg-black/70 backdrop-blur-xl border border-white/20 rounded-2xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 shadow-2xl z-50">
+        <a href="articles.html" class="block px-4 py-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition text-center" style="text-transform: none !important;">Articles</a>
+        <a href="around-you.html" class="block px-4 py-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition text-center" style="text-transform: none !important;">What’s around you</a>
+    </div>
+</div>
+
+<div class="relative group">
+    <a href="#" class="nav-link hover:text-[#03b9a0] transition" style="text-transform: none !important;">From You</a>
+    <div class="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-48 bg-white/70 dark:bg-black/70 backdrop-blur-xl border border-white/20 rounded-2xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 shadow-2xl z-50">
+        <a href="submit-news.html" class="block px-4 py-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition text-center" style="text-transform: none !important;">Share Your Thought's</a>
+        <a href="red-letter.html" class="block px-4 py-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition text-center" style="text-transform: none !important;">Red Letter : The Unsent</a>
+        <a href="submit-event.html" class="block px-4 py-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition text-center" style="text-transform: none !important;">Submit an event/place</a>
+    </div>
+</div>
+
+<div class="relative group">
+    <a href="#" class="nav-link hover:text-[#03b9a0] transition" style="text-transform: none !important;">Product</a>
+    <div class="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-48 bg-white/70 dark:bg-black/70 backdrop-blur-xl border border-white/20 rounded-2xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 shadow-2xl z-50">
+        <a href="product.html" class="block px-4 py-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition text-center" style="text-transform: none !important;">Product Catalog</a>
+        <a href="journal-kit.html" class="block px-4 py-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition text-center" style="text-transform: none !important;">Journal & KIT</a>
+        <a href="merchandise.html" class="block px-4 py-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition text-center" style="text-transform: none !important;">Merchandise</a>
+        <a href="all-product.html" class="block px-4 py-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition text-center" style="text-transform: none !important;">All Product</a>
+    </div>
+</div>
+
+<div class="relative group">
+    <a href="submit-news.html" class="nav-link hover:text-[#03b9a0] transition" style="text-transform: none !important;">Write Now</a>
+</div>
+
+
+
+
+<main class="pt-44 pb-20 px-6 max-w-7xl mx-auto">
+        <div class="mb-16">
+            <p class="text-[#18eb9a] text-[10px] font-black uppercase tracking-[0.3em] mb-4">Editorial</p>
+            <h1 class="text-6xl md:text-8xl font-black tracking-tighter uppercase mb-6 leading-none ">
+                All Article
+            </h1>
+            <div class="h-[1px] w-full bg-black/5 dark:bg-white/10 mb-8"></div>
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <p class="text-black/40 dark:text-white/40 max-w-md text-[10px] font-bold uppercase tracking-widest leading-relaxed">
+                    Insights into underground culture, artist stories, and archives.
+                </p>
+                <div class="flex gap-2 overflow-x-auto no-scrollbar">
+                    <button class="px-6 py-2 rounded-full bg-[#18eb9a] text-black text-[10px] font-black uppercase tracking-widest">All Stories</button>
+                    <button class="px-6 py-2 rounded-full border border-black/10 dark:border-white/10 text-[10px] font-black uppercase tracking-widest hover:text-[#18eb9a] transition">Music</button>
+                    <button class="px-6 py-2 rounded-full border border-black/10 dark:border-white/10 text-[10px] font-black uppercase tracking-widest hover:text-[#18eb9a] transition">Culture</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-12 gap-y-16 md:gap-x-10">
+            </div>
+    </main>

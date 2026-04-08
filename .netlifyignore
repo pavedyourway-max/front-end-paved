@@ -1,0 +1,9 @@
+# Jangan unggah backend / dev deps ke Netlify (hemat waktu & ukuran)
+backend
+node_modules
+.git
+.env
+.env.*
+*.log
+.cursor
+.agent
