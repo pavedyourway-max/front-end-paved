@@ -257,9 +257,12 @@
                         Letter Manager</button>
                     <div class="pt-2 border-t border-white/10 mt-2">
                         <button data-type="submissions"
-                            class="tab-btn w-full text-left px-4 py-3 rounded-xl text-xs uppercase tracking-wider font-bold border border-[#18eb9a]/30 text-[#18eb9a] hover:border-[#18eb9a]/60 bg-[#18eb9a]/5" id="submissionsTab">
+                            class="tab-btn w-full text-left px-4 py-3 rounded-xl text-xs uppercase tracking-wider font-bold border border-[#18eb9a]/30 text-[#18eb9a] hover:border-[#18eb9a]/60 bg-[#18eb9a]/5 mb-2" id="submissionsTab">
                             📥 Submissions
                             <span id="pendingBadge" class="ml-1 bg-[#18eb9a] text-black rounded-full px-1.5 py-0.5 text-[9px] font-black hidden">0</span>
+                        </button>
+                        <button data-type="settings" class="tab-btn w-full text-left px-4 py-3 rounded-xl text-xs uppercase tracking-wider font-bold border border-white/10 hover:border-[#18eb9a]/40">
+                            ⚙️ Settings
                         </button>
                     </div>
                 </nav>
@@ -522,6 +525,48 @@
                         <h3 class="text-sm font-black uppercase tracking-widest text-white/60 mb-4 border-b border-white/10 pb-2">📍 Event Pending</h3>
                         <div id="pendingEventsList" class="space-y-4">
                             <div class="text-white/30 text-sm">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS PANEL -->
+                <div id="settingsPanel" class="hidden glass-panel p-5 md:p-12 mb-6">
+                    <div class="mb-8">
+                        <h2 class="text-3xl font-black uppercase tracking-tighter text-[#18eb9a]">⚙️ Settings</h2>
+                        <p class="text-xs text-white/50 uppercase tracking-widest font-bold mt-1">Manage Credentials & Sub-Admins</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Update Credentials Form -->
+                        <div class="border border-white/10 rounded-2xl p-6 bg-black/20">
+                            <h3 class="text-sm font-black uppercase tracking-widest text-[#18eb9a] mb-6">Update My Credentials</h3>
+                            <form id="updateCredDataForm" class="space-y-4">
+                                <div>
+                                    <label class="block text-[10px] font-black uppercase tracking-[0.3em] opacity-40 ml-2 text-white">New Username</label>
+                                    <input type="text" id="setMyUsername" required class="custom-input text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black uppercase tracking-[0.3em] opacity-40 ml-2 text-white">New Password</label>
+                                    <input type="password" id="setMyPassword" required class="custom-input text-sm">
+                                </div>
+                                <button type="submit" class="w-full mt-4 bg-white/10 hover:bg-[#18eb9a] hover:text-black transition-colors rounded-xl py-3 text-xs font-black uppercase tracking-widest text-white">Update</button>
+                            </form>
+                        </div>
+                        
+                        <!-- Create Sub-Admin Form -->
+                        <div class="border border-white/10 rounded-2xl p-6 bg-black/20">
+                            <h3 class="text-sm font-black uppercase tracking-widest text-[#18eb9a] mb-6">Add Sub-Admin</h3>
+                            <form id="createAdminForm" class="space-y-4">
+                                <div>
+                                    <label class="block text-[10px] font-black uppercase tracking-[0.3em] opacity-40 ml-2 text-white">New Username</label>
+                                    <input type="text" id="newAdminUsername" required class="custom-input text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black uppercase tracking-[0.3em] opacity-40 ml-2 text-white">Password</label>
+                                    <input type="password" id="newAdminPassword" required class="custom-input text-sm">
+                                </div>
+                                <button type="submit" class="w-full mt-4 bg-white/10 hover:bg-[#18eb9a] hover:text-black transition-colors rounded-xl py-3 text-xs font-black uppercase tracking-widest text-white">Create Sub-Admin</button>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -920,11 +965,13 @@
                 btn.classList.add("active-tab");
 
                 const isSubmissions = (activeType === "submissions");
+                const isSettings = (activeType === "settings");
 
                 // Toggle panel visibility
-                document.getElementById("formPanel").classList.toggle("hidden", isSubmissions);
-                document.getElementById("dataListPanel").classList.toggle("hidden", isSubmissions);
+                document.getElementById("formPanel").classList.toggle("hidden", isSubmissions || isSettings);
+                document.getElementById("dataListPanel").classList.toggle("hidden", isSubmissions || isSettings);
                 document.getElementById("submissionsPanel").classList.toggle("hidden", !isSubmissions);
+                document.getElementById("settingsPanel").classList.toggle("hidden", !isSettings);
 
                 // Fetch data fresh on tab change (refresh tanpa reload manual)
                 await loadStore();
@@ -1404,6 +1451,35 @@
         document.addEventListener('click', (e) => {
             if (admDropdown && !admDropdown.contains(e.target) && e.target !== admInput) {
                 admDropdown.classList.add('hidden');
+            }
+        });
+
+        // ── Settings (Update Credentials & Sub-Admin) ──────────────────────
+        document.getElementById("updateCredDataForm")?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const username = document.getElementById("setMyUsername").value.trim();
+            const password = document.getElementById("setMyPassword").value;
+            try {
+                if(!confirm("Are you sure you want to update your credentials? You will be asked to log in again after success.")) return;
+                const res = await fetchApi('/auth/update', 'PUT', { username, password });
+                alert(res.message || "Credentials updated successfully!");
+                document.getElementById("setMyPassword").value = '';
+                logoutAdmin();
+            } catch (err) {
+                alert("Update failed: " + err.message);
+            }
+        });
+
+        document.getElementById("createAdminForm")?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const username = document.getElementById("newAdminUsername").value.trim();
+            const password = document.getElementById("newAdminPassword").value;
+            try {
+                const res = await fetchApi('/auth/register', 'POST', { username, password });
+                alert(res.message || "Sub-Admin created successfully!");
+                e.target.reset();
+            } catch (err) {
+                alert("Create sub-admin failed: " + err.message);
             }
         });
 
