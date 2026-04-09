@@ -133,8 +133,8 @@
                 </div>
             </div>
 
-            <nav class="flex justify-center items-center h-16 border-b border-black/5 dark:border-white/10 relative">
-    <div class="flex gap-10 text-[11px] font-extrabold uppercase tracking-[0.15em]">
+            <nav class="flex justify-center items-center h-16 border-b border-black/5 dark:border-white/10 relative overflow-x-auto no-scrollbar">
+    <div class="flex gap-6 md:gap-10 text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.1em] md:tracking-[0.15em] whitespace-nowrap">
         
        <div class="relative group">
     <a href="#" class="nav-link hover:text-[#18eb9a] transition" style="text-transform: none !important;">For You</a>
@@ -239,61 +239,10 @@
     </div>
 </main>
 <script>
-    
-    document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.getElementById('articleSearch');
-    const categoryFilter = document.getElementById('categoryFilter');
-    const sortSelect = document.getElementById('sortSelect');
-    const container = document.querySelector('.flex.flex-col.gap-12'); // Pastikan ini ID/Class pembungkus artikelmu
-    
-    function applyLogic() {
-        const searchTerm = searchInput.value.toLowerCase();
-        const selectedCategory = categoryFilter.value.toLowerCase();
-        const articles = Array.from(document.querySelectorAll('.article-item'));
-
-        // 1. Logika Filter (Search & Category)
-        articles.forEach(article => {
-            const title = article.getAttribute('data-title').toLowerCase();
-            const category = article.getAttribute('data-category').toLowerCase();
-
-            const matchesSearch = title.includes(searchTerm);
-            const matchesCategory = (selectedCategory === 'all' || category === selectedCategory);
-
-            if (matchesSearch && matchesCategory) {
-                article.style.display = 'block';
-            } else {
-                article.style.display = 'none';
-            }
-        });
-
-        // 2. Logika Sortir (Tanggal)
-        const sortBy = sortSelect.value;
-        const visibleArticles = articles.filter(a => a.style.display !== 'none');
-        
-        articles.sort((a, b) => {
-            const dateA = new Date(a.getAttribute('data-date'));
-            const dateB = new Date(b.getAttribute('data-date'));
-            const titleA = a.getAttribute('data-title').toLowerCase();
-            const titleB = b.getAttribute('data-title').toLowerCase();
-
-            if (sortBy === 'latest') return dateB - dateA;
-            if (sortBy === 'oldest') return dateA - dateB;
-            if (sortBy === 'az') return titleA.localeCompare(titleB);
-            if (sortBy === 'za') return titleB.localeCompare(titleA);
-            return 0;
-        });
-
-        // Re-append ke container untuk mengubah urutan visual
-        articles.forEach(article => article.parentNode.appendChild(article));
-    }
-
-    window.__pavedArticlesApplyFilter = applyLogic;
-
-    // Event Listeners
-    searchInput.addEventListener('input', applyLogic);
-    categoryFilter.addEventListener('change', applyLogic);
-    sortSelect.addEventListener('change', applyLogic);
-});
+    // This script is intentionally minimal — the real search/sort logic 
+    // is in the later script block that waits for API data to load first.
+    // We only define the placeholder here so the API script can call it.
+    window.__pavedArticlesApplyFilter = function() {};
 </script>
 <script>
 document.addEventListener('DOMContentLoaded', async function () {
@@ -362,10 +311,106 @@ document.addEventListener('DOMContentLoaded', async function () {
             else featured = featured.slice(0, 5);
             sideEl.innerHTML = featured.length ? featured.map(sideRow).join('') : '<p class="text-black/50 text-xs text-center py-4">Belum ada cerita.</p>';
         }
+
+        // === SETUP SEARCH, CATEGORY FILTER & SORT AFTER DATA IS LOADED ===
         const searchInput = document.getElementById('articleSearch');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const sortSelect = document.getElementById('sortSelect');
+        
+        // Capture articles AFTER they've been rendered from API
+        let originalArticles = Array.from(document.querySelectorAll('.article-item'));
+
+        function applyFilter() {
+            const query = (searchInput ? searchInput.value : "").toLowerCase().trim();
+            const selectedCat = categoryFilter ? categoryFilter.value.toLowerCase() : 'all';
+            let foundAny = false;
+
+            // Clear list for re-render
+            listEl.innerHTML = '';
+
+            originalArticles.forEach(article => {
+                const title = (article.dataset.title || "").toLowerCase();
+                const category = (article.dataset.category || "").toLowerCase();
+                
+                // Search in title, author, segment
+                const authorEl = article.querySelector('p.text-xs.font-bold');
+                const authorName = authorEl ? authorEl.innerText.toLowerCase() : "";
+                const segmentEl = article.querySelector('span');
+                const segmentName = segmentEl ? segmentEl.innerText.toLowerCase() : "";
+
+                const matchesSearch = !query || title.includes(query) || 
+                                      authorName.includes(query) || 
+                                      segmentName.includes(query);
+                const matchesCat = (selectedCat === 'all' || category === selectedCat);
+
+                if (matchesSearch && matchesCat) {
+                    article.style.display = 'block';
+                    article.style.opacity = '1';
+                    article.style.transform = 'translateY(0)';
+                    listEl.appendChild(article);
+                    foundAny = true;
+                }
+            });
+
+            // No results message
+            const existingMsg = document.getElementById('noResultsMessage');
+            if (existingMsg) existingMsg.remove();
+
+            if (!foundAny && (query || selectedCat !== 'all')) {
+                const noResult = document.createElement('div');
+                noResult.id = "noResultsMessage";
+                noResult.className = 'text-center py-20 text-black/40 dark:text-white/40 italic w-full';
+                const message = document.createElement('p');
+                message.textContent = query 
+                    ? `Tidak ada hasil untuk "${query}"` 
+                    : 'Tidak ada artikel di segmen ini';
+                const resetBtn = document.createElement('button');
+                resetBtn.type = 'button';
+                resetBtn.className = 'mt-4 text-[#18eb9a] font-bold uppercase text-[10px] tracking-widest hover:underline block mx-auto';
+                resetBtn.textContent = 'Reset & Lihat Semua';
+                resetBtn.addEventListener('click', function () {
+                    window.location.href = 'articles.html';
+                });
+                noResult.appendChild(message);
+                noResult.appendChild(resetBtn);
+                listEl.appendChild(noResult);
+            }
+        }
+
+        function sortArticles() {
+            const val = sortSelect ? sortSelect.value : 'latest';
+            originalArticles.sort((a, b) => {
+                const titleA = (a.dataset.title || "").toLowerCase();
+                const titleB = (b.dataset.title || "").toLowerCase();
+                const dateA = new Date(a.dataset.date);
+                const dateB = new Date(b.dataset.date);
+
+                if (val === 'latest') return dateB - dateA;
+                if (val === 'oldest') return dateA - dateB;
+                if (val === 'az') return titleA.localeCompare(titleB);
+                if (val === 'za') return titleB.localeCompare(titleA);
+                return 0;
+            });
+            applyFilter();
+        }
+
+        // Listen for input/change events
+        if (searchInput) searchInput.addEventListener('input', applyFilter);
+        if (categoryFilter) categoryFilter.addEventListener('change', applyFilter);
+        if (sortSelect) sortSelect.addEventListener('change', sortArticles);
+
+        // Check URL param for search query (from global search overlay)
         const q = new URLSearchParams(window.location.search).get('q');
-        if (q && searchInput) searchInput.value = q;
-        if (typeof window.__pavedArticlesApplyFilter === 'function') window.__pavedArticlesApplyFilter();
+        if (q && searchInput) {
+            searchInput.value = q;
+        }
+        
+        // Override the placeholder
+        window.__pavedArticlesApplyFilter = applyFilter;
+        
+        // Apply initial filter
+        applyFilter();
+
     } catch (e) {
         if (loadEl) loadEl.textContent = 'Gagal memuat artikel. Periksa API_BASE_URL atau backend.';
         console.error(e);
@@ -490,108 +535,10 @@ document.addEventListener('DOMContentLoaded', async function () {
         });
     });
 </script>
-    
  <script>
-document.addEventListener('DOMContentLoaded', () => {
-    // 1. Inisialisasi Elemen
-    const searchInput = document.getElementById('articleSearch');
-    const sortSelect = document.getElementById('sortSelect');
-    const articleList = document.getElementById('articleList');
-    
-    // Simpan data asli agar tidak hilang saat difilter
-    const originalArticles = Array.from(document.querySelectorAll('.article-item'));
+    // Search/sort/filter already handled in the API-loading script above.
+    // Sidebar, theme, and search overlay logic below.
 
-    // 2. Fungsi Utama Filter & Search (Combined: Judul, Penulis, Segmen)
-    const applyFilter = () => {
-        const query = (searchInput ? searchInput.value : "").toLowerCase().trim();
-        let foundAny = false;
-
-        // Kosongkan list untuk re-render
-        articleList.innerHTML = '';
-
-        originalArticles.forEach(article => {
-            // A. Cari di Judul (dari attribute data-title)
-            const title = (article.dataset.title || "").toLowerCase();
-            
-            // B. Cari di Nama Penulis (p.text-xs.font-bold)
-            const authorElement = article.querySelector('p.text-xs.font-bold');
-            const authorName = authorElement ? authorElement.innerText.toLowerCase() : "";
-
-            // C. Cari di Segmen/Kategori (span)
-            const segmentElement = article.querySelector('span');
-            const segmentName = segmentElement ? segmentElement.innerText.toLowerCase() : "";
-
-            // Logika Gabungan: Muncul jika query ada di salah satu dari tiga poin di atas
-            const matchesSearch = title.includes(query) || 
-                                  authorName.includes(query) || 
-                                  segmentName.includes(query);
-
-            if (matchesSearch) {
-                article.style.display = 'block';
-                article.style.opacity = '1';
-                article.style.transform = 'translateY(0)';
-                articleList.appendChild(article); 
-                foundAny = true;
-            }
-        });
-
-        // 3. Update Pesan Jika Tidak Ada Hasil
-        const existingMsg = document.getElementById('noResultsMessage');
-        if (existingMsg) existingMsg.remove();
-
-        if (!foundAny && query !== "") {
-            const noResult = document.createElement('div');
-            noResult.id = "noResultsMessage";
-            noResult.className = 'text-center py-20 text-black/40 dark:text-white/40 italic w-full';
-            const message = document.createElement('p');
-            message.textContent = `Tidak ada hasil untuk "${query}"`;
-            const resetBtn = document.createElement('button');
-            resetBtn.type = 'button';
-            resetBtn.className = 'mt-4 text-[#18eb9a] font-bold uppercase text-[10px] tracking-widest hover:underline';
-            resetBtn.textContent = 'Reset & Lihat Semua';
-            resetBtn.addEventListener('click', function () {
-                window.location.href = 'articles.html';
-            });
-            noResult.appendChild(message);
-            noResult.appendChild(resetBtn);
-            articleList.appendChild(noResult);
-        }
-    };
-
-    // 4. Fungsi Sorting
-    const sortArticles = () => {
-        const val = sortSelect.value;
-        originalArticles.sort((a, b) => {
-            const titleA = (a.dataset.title || "").toLowerCase();
-            const titleB = (b.dataset.title || "").toLowerCase();
-            const dateA = new Date(a.dataset.date);
-            const dateB = new Date(b.dataset.date);
-
-            if (val === 'latest') return dateB - dateA;
-            if (val === 'oldest') return dateA - dateB;
-            if (val === 'az') return titleA.localeCompare(titleB);
-            if (val === 'za') return titleB.localeCompare(titleA);
-            return 0;
-        });
-        applyFilter(); 
-    };
-
-    // 5. Sinkronisasi Search dari Navbar (URL Parameter)
-    const urlParams = new URLSearchParams(window.location.search);
-    const queryFromUrl = urlParams.get('q');
-    if (queryFromUrl && searchInput) {
-        searchInput.value = queryFromUrl;
-        applyFilter();
-    }
-
-    // 6. Event Listeners
-    if(searchInput) searchInput.addEventListener('input', applyFilter);
-    if(sortSelect) sortSelect.addEventListener('change', sortArticles);
-    
-    // Inisialisasi awal
-    if(!queryFromUrl) applyFilter();
-
-}); // Penutup blok DOMContentLoaded
     // 5. SIDEBAR LOGIC
     const openSidebar = document.getElementById('openSidebar');
     const closeSidebar = document.getElementById('closeSidebar');
@@ -661,7 +608,7 @@ function toggleMenu(element) {
 }
 </script>
 
-</script>
+
 <script>
     // Filter Search
     document.getElementById('searchInput').addEventListener('keypress', function (e) {

@@ -197,14 +197,14 @@
                 </div>
             </div>
 
-           <nav class="flex justify-center items-center h-16 border-b border-black/5 dark:border-white/10 relative">
-    <div class="flex gap-10 text-[11px] font-extrabold uppercase tracking-[0.15em]">
+           <nav class="flex justify-center items-center h-16 border-b border-black/5 dark:border-white/10 relative overflow-x-auto no-scrollbar">
+    <div class="flex gap-6 md:gap-10 text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.1em] md:tracking-[0.15em] whitespace-nowrap">
         
        <div class="relative group">
     <a href="#" class="nav-link hover:text-[#18eb9a] transition" style="text-transform: none !important;">For You</a>
     <div class="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-48 bg-white/70 dark:bg-black/70 backdrop-blur-xl border border-white/20 rounded-2xl p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 shadow-2xl z-50">
         <a href="articles.html" class="block px-4 py-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition text-center" style="text-transform: none !important;">Articles</a>
-        <a href="around-you.html" class="block px-4 py-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition text-center" style="text-transform: none !important;">What’s Around You</a>
+        <a href="around-you.html" class="block px-4 py-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition text-center" style="text-transform: none !important;">What's Around You</a>
     </div>
 </div>
 
@@ -274,7 +274,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                 </svg>
-                <input type="text" id="citySelect" placeholder="Tulis nama kota..." class="w-full bg-gray-100 dark:bg-[#121212] border border-black/10 dark:border-white/10 rounded-2xl py-4 flex-1 md:pl-12 pr-8 md:pr-12 text-[9px] md:text-[11px] font-black uppercase tracking-widest text-black dark:text-white outline-none focus:border-[#18eb9a]/50 transition-all">
+                <input type="text" id="citySelect" placeholder="Tulis nama kota..." class="w-full bg-gray-100 dark:bg-[#121212] border border-black/10 dark:border-white/10 rounded-2xl py-4 pl-10 md:pl-12 pr-8 md:pr-12 text-[9px] md:text-[11px] font-black uppercase tracking-widest text-black dark:text-white outline-none focus:border-[#18eb9a]/50 transition-all">
             </div>
 
         </div>
@@ -601,37 +601,42 @@ function toggleMenu(element) {
         }
     }
 });
+// Track pending timeouts so we can cancel stale ones on fast input
+var __cityFilterTimeouts = [];
 function applyHybridFilter() {
-    // 1. Ambil value dari kotak pencarian kota
-    const rawVal = document.getElementById('citySelect').value;
-    const selectedCity = window.PAVED_API ? window.PAVED_API.guessCityKey(rawVal) : rawVal;
+    // Cancel all pending hide/show timeouts from previous calls
+    __cityFilterTimeouts.forEach(function(id) { clearTimeout(id); });
+    __cityFilterTimeouts = [];
+
+    var rawVal = document.getElementById('citySelect').value.trim();
+    var cards = document.querySelectorAll('.city-card');
     
-    // 2. Ambil semua kartu event
-    const cards = document.querySelectorAll('.city-card');
-    
-    cards.forEach(card => {
-        const cardCity = card.getAttribute('data-city');
-        
-        // Logika Filter
-        if (selectedCity === 'all' || cardCity === selectedCity) {
-            // Tampilkan kartu
+    // If input is empty, show ALL cards immediately
+    if (!rawVal) {
+        cards.forEach(function(card) {
             card.style.display = 'block';
-            
-            // Berikan sedikit delay untuk animasi fade-in agar terasa premium
-            setTimeout(() => {
-                card.style.opacity = '1';
-                card.style.transform = 'translateY(0)';
-            }, 10);
-            
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        });
+        return;
+    }
+    
+    var selectedCity = window.PAVED_API ? window.PAVED_API.guessCityKey(rawVal) : rawVal;
+    
+    cards.forEach(function(card) {
+        var cardCity = card.getAttribute('data-city');
+        
+        if (selectedCity === 'all' || cardCity === selectedCity) {
+            card.style.display = 'block';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
         } else {
-            // Sembunyikan kartu
             card.style.opacity = '0';
             card.style.transform = 'translateY(20px)';
-            
-            // Tunggu animasi selesai baru hilangkan display-nya
-            setTimeout(() => {
+            var tid = setTimeout(function() {
                 card.style.display = 'none';
             }, 300);
+            __cityFilterTimeouts.push(tid);
         }
     });
 }

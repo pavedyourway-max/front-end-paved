@@ -97,6 +97,12 @@
                 overflow-x: clip;
             }
 
+            .lg\:col-span-9 {
+                min-width: 0;
+                max-width: 100%;
+                overflow: hidden;
+            }
+
             .glass-card,
             .glass-panel {
                 overflow: hidden;
@@ -153,6 +159,23 @@
                 letter-spacing: 0.18em;
             }
 
+            /* Force ALL form panels to behave on mobile */
+            #formPanel {
+                overflow: hidden;
+                max-width: 100%;
+                box-sizing: border-box;
+            }
+
+            #formPanel * {
+                max-width: 100%;
+                box-sizing: border-box;
+            }
+
+            #contentForm {
+                max-width: 100%;
+                overflow: hidden;
+            }
+
             body[data-admin-type="articles"] #formPanel,
             body[data-admin-type="events"] #formPanel {
                 padding: 1.4rem;
@@ -160,10 +183,11 @@
 
             body[data-admin-type="articles"] #formMainTitle,
             body[data-admin-type="events"] #formMainTitle {
-                font-size: clamp(2.15rem, 10vw, 3.25rem);
-                line-height: 0.9;
-                letter-spacing: -0.06em;
-                text-wrap: pretty;
+                font-size: clamp(1.6rem, 8vw, 3.25rem);
+                line-height: 0.95;
+                letter-spacing: -0.03em;
+                word-break: break-word;
+                overflow-wrap: anywhere;
             }
 
             body[data-admin-type="articles"] #sectionHint,
@@ -194,6 +218,11 @@
             body[data-admin-type="articles"] #description,
             body[data-admin-type="events"] #description {
                 min-height: 260px;
+            }
+
+            #articleTopGrid {
+                max-width: 100%;
+                overflow: hidden;
             }
 
             #tagColorHint,
@@ -324,9 +353,9 @@
                                         class="font-bold" id="tagSelectedLabel">-</span></p>
                                 <!-- Product Category Tag-Pills (like articles tags) -->
                                 <div id="productCategoryPills" class="hidden flex flex-wrap gap-2 mt-1">
-                                    <button type="button" data-tag="Produk Digital" data-color="#0061d2"
+                                    <button type="button" data-tag="Digital Product" data-color="#0061d2"
                                         class="product-pill px-3 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest border transition-all hover:scale-105"
-                                        style="border-color: #0061d2; color: #0061d2;">Produk Digital</button>
+                                        style="border-color: #0061d2; color: #0061d2;">Digital Product</button>
                                     <button type="button" data-tag="Journal & Kit" data-color="#ffc20d"
                                         class="product-pill px-3 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest border transition-all hover:scale-105"
                                         style="border-color: #ffc20d; color: #ffc20d;">Journal & Kit</button>
@@ -460,6 +489,22 @@
                                 <input type="text" id="meta3" placeholder="E.g. tags, note, or extra info..."
                                     class="custom-input text-xs font-bold uppercase tracking-widest text-black dark:text-white border-b border-black/10 dark:border-white/10 outline-none focus:border-[#18eb9a]">
                             </div>
+                            
+                            <!-- ADDITIONAL ARTICLE FIELDS (Hidden by default, shown for articles) -->
+                            <div id="articleAuthorWrap" class="hidden col-span-full grid grid-cols-1 md:grid-cols-3 gap-6 pt-0 mt-6">
+                                <div class="space-y-4">
+                                    <label class="block text-[10px] font-black uppercase tracking-[0.3em] opacity-40 ml-2 text-black dark:text-white">The Trace (Author Name)</label>
+                                    <input type="text" id="article_author_name" placeholder="author_name" class="custom-input text-xs font-bold uppercase tracking-widest text-black dark:text-white border-b border-black/10 dark:border-white/10 outline-none focus:border-[#18eb9a]">
+                                </div>
+                                <div class="space-y-4">
+                                    <label class="block text-[10px] font-black uppercase tracking-[0.3em] opacity-40 ml-2 text-black dark:text-white">The Connection (Social)</label>
+                                    <input type="text" id="article_author_social" placeholder="author_social" class="custom-input text-xs font-bold uppercase tracking-widest text-black dark:text-white border-b border-black/10 dark:border-white/10 outline-none focus:border-[#18eb9a]">
+                                </div>
+                                <div class="space-y-4">
+                                    <label class="block text-[10px] font-black uppercase tracking-[0.3em] opacity-40 ml-2 text-black dark:text-white">The Bridge (Email)</label>
+                                    <input type="email" id="article_author_email" placeholder="author_email" class="custom-input text-xs font-bold uppercase tracking-widest text-black dark:text-white border-b border-black/10 dark:border-white/10 outline-none focus:border-[#18eb9a]">
+                                </div>
+                            </div>
                         </div>
 
                         <!-- EVENT-ONLY EXTRA FIELDS -->
@@ -589,7 +634,7 @@
         let currentData = { articles: [], products: [], events: [], redLetters: [] };
 
         const sectionConfig = {
-            articles: { hint: "Articles Manager", fields: { title: "Headline", category: "Tags", description: "The Entry", meta1: "The Trace", meta2: "The Connection", meta3: "The Bridge (Required)", image: "Cover Image" } },
+            articles: { hint: "Articles Manager", fields: { title: "Headline", category: "Tags", description: "The Entry", meta1: "The Trace", meta2: "The Connection", meta3: null, image: "Cover Image" } },
             products: { hint: "Products Manager", fields: { title: "Product Name", category: "Category", description: "Description", meta1: "Price", meta2: "Store / Link Label", meta3: null, image: "Cover Image" } },
             events: { hint: "Events Manager", fields: { title: "Name of the Space or Event", category: "Category", description: "\"Why should we go there?\" (Description)", meta1: "Kota", meta2: "Harga (e.g. IDR 150K / FREE)", meta3: "Date & Time (Optional)", image: "Visual Trace (Upload Image)" } },
             redLetters: { hint: "Red Letter Manager", fields: { title: "To Name", category: null, description: "Message", meta1: "Spotify Link", meta2: null, meta3: null, image: null } }
@@ -746,7 +791,7 @@
                 updateTagHint();
             }
             if (activeType === "products") {
-                selectProductPill("Produk Digital");
+                selectProductPill("Digital Product");
             }
             if (activeType === "events") {
                 selectEventPill("Event");
@@ -787,23 +832,30 @@
                     ? `<button data-id="${id}" class="rec-btn px-3 py-2 rounded-lg ${item.is_recommended ? 'bg-[#18eb9a] text-black' : 'bg-white/10 text-white'} text-xs font-bold uppercase transition-colors">${item.is_recommended ? '⭐ Recommended' : '☆ Recommend'}</button>` 
                     : "";
 
-                const displayMeta = activeType === "redLetters" && item.meta2 
-                    ? `<p class="text-[11px] text-[#1DB954] mt-2 font-bold uppercase tracking-wider">🎵 ${item.meta2}</p>`
-                    : `<p class="text-[11px] text-white/40 mt-2">${m1} ${m2 !== "-" && m2 ? "• " + m2 : ""}</p>`;
+                let displayMeta;
+                if (activeType === "redLetters" && item.meta2) {
+                    displayMeta = `<p class="text-[11px] text-[#1DB954] mt-2 font-bold uppercase tracking-wider">🎵 ${item.meta2}</p>`;
+                } else if (activeType === "articles") {
+                    const authorName = esc(item.author_name || "-");
+                    const authorSocial = esc(item.author_social || "");
+                    displayMeta = `<p class="text-[11px] text-white/40 mt-2">${authorName}${authorSocial ? " • " + authorSocial : ""}</p>`;
+                } else {
+                    displayMeta = `<p class="text-[11px] text-white/40 mt-2">${m1} ${m2 !== "-" && m2 ? "• " + m2 : ""}</p>`;
+                }
 
                 return `
                 <article class="border border-white/10 rounded-2xl p-4 bg-black/20">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center gap-2 mb-1">
+                    <div class="flex flex-col gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 mb-1 flex-wrap">
                                 <p class="text-[10px] uppercase tracking-wider text-[#18eb9a] font-bold">${cat}</p>
                                 ${statusHtml}
                             </div>
                             <h3 class="font-bold text-sm md:text-base truncate">${title}</h3>
-                            <p class="text-xs text-white/60 mt-1 break-all">${desc}</p>
+                            <p class="text-xs text-white/60 mt-1 line-clamp-3">${desc}</p>
                             ${displayMeta}
                         </div>
-                        <div class="flex gap-2 shrink-0 flex-wrap justify-end">
+                        <div class="flex gap-2 flex-wrap">
                             ${recommendBtn}
                             <button data-id="${id}" class="edit-btn px-3 py-2 rounded-lg bg-white/10 text-xs font-bold uppercase">Edit</button>
                             <button data-id="${id}" class="del-btn px-3 py-2 rounded-lg bg-red-500/20 text-red-200 text-xs font-bold uppercase">Delete</button>
@@ -839,13 +891,17 @@
 
             if (activeType === "articles") { selectTagPill(item.category || "Pathfinder"); }
 
-            if (activeType === "products") { selectProductPill(item.category || "Produk Digital"); }
+            if (activeType === "products") { selectProductPill(item.category || "Digital Product"); }
 
             if (activeType === "events") {
                 selectEventPill(item.category || "Event");
                 document.getElementById("eventOrganizer").value = item.organizer || "";
                 document.getElementById("eventRegInfo").value = item.reg_info || item.regInfo || "";
                 document.getElementById("eventEmail").value = item.email || "";
+                // Map event-specific fields to the generic meta inputs
+                document.getElementById("meta1").value = item.city || "";
+                document.getElementById("meta2").value = item.price || "";
+                document.getElementById("meta3").value = item.event_time || "";
             }
 
             if (activeType === "redLetters") {
@@ -864,10 +920,18 @@
             }
 
             document.getElementById("description").value = item.description || item.content || item.msg || "";
-            document.getElementById("meta1").value = item.meta1 || item.track || item.price || "";
-            document.getElementById("meta2").value = item.meta2 || item.date || "";
+            // For events, city/price/event_time are already set above; skip generic fallback
+            if (activeType !== "events") {
+                document.getElementById("meta1").value = item.meta1 || item.track || item.price || "";
+                document.getElementById("meta2").value = item.meta2 || item.date || "";
+            }
             if (document.getElementById("authorName")) {
                 document.getElementById("authorName").value = item.author_name || item.author || "";
+            }
+            if (activeType === "articles" && document.getElementById("article_author_name")) {
+                document.getElementById("article_author_name").value = item.author_name || item.author || "";
+                document.getElementById("article_author_social").value = item.author_social || "";
+                document.getElementById("article_author_email").value = item.author_email || "";
             }
             document.getElementById("image").value = item.image || item.image_url || "";
 
@@ -919,7 +983,9 @@
                 meta1: document.getElementById("meta1").value.trim(),
                 price: activeType === "events" ? document.getElementById("meta2").value.trim() : document.getElementById("meta1").value.trim(),
                 meta2: document.getElementById("meta2").value.trim(),
-                author_name: activeType === 'articles' ? document.getElementById("meta1").value.trim() : (document.getElementById("authorName")?.value?.trim() || ''),
+                author_name: activeType === 'articles' ? document.getElementById("article_author_name").value.trim() : (document.getElementById("authorName")?.value?.trim() || ''),
+                author_social: activeType === 'articles' ? document.getElementById("article_author_social").value.trim() : '',
+                author_email: activeType === 'articles' ? document.getElementById("article_author_email").value.trim() : (document.getElementById("eventEmail")?.value?.trim() || ''),
                 organizer: document.getElementById("eventOrganizer")?.value?.trim() || '',
                 reg_info: document.getElementById("eventRegInfo")?.value?.trim() || '',
                 email: document.getElementById("eventEmail")?.value?.trim() || '',
@@ -1195,6 +1261,7 @@
             document.getElementById("contentForm").classList.toggle("article-mode", isArticle);
             document.getElementById("articleIntro").classList.toggle("hidden", !isArticle);
             document.getElementById("articleCoverBox").classList.toggle("hidden", !isArticle);
+            if(document.getElementById("articleAuthorWrap")) document.getElementById("articleAuthorWrap").classList.toggle("hidden", !isArticle);
 
             // imageWrap: hide for articles and redLetters
             document.getElementById("imageWrap").classList.toggle("hidden", isArticle || isRedLetter);
@@ -1244,13 +1311,13 @@
             if (meta2Input) {
                 if (isEvent) meta2Input.placeholder = "IDR 150K / FREE";
                 else if (isProduct) meta2Input.placeholder = "Store link or label...";
-                else if (isArticle) meta2Input.placeholder = "@social or link...";
+                else if (isArticle) meta2Input.placeholder = "About the image or source...";
                 else meta2Input.placeholder = "";
             }
 
             if (isProduct || isEvent || isRedLetter) document.getElementById("category").classList.add("hidden");
             if (isArticle) { selectTagPill(document.getElementById("category").value || "Pathfinder"); }
-            if (isProduct) { selectProductPill(document.getElementById("category").value || "Produk Digital"); }
+            if (isProduct) { selectProductPill(document.getElementById("category").value || "Digital Product"); }
             if (isEvent) { selectEventPill(document.getElementById("category").value || "Event"); }
         }
 
@@ -1283,7 +1350,7 @@
                 pill.style.color = isActive ? "#000" : color;
                 pill.style.borderColor = color;
             });
-            document.getElementById("category").value = tagValue || "Produk Digital";
+            document.getElementById("category").value = tagValue || "Digital Product";
             const hint = document.getElementById("productSelectedLabel");
             if (hint) hint.textContent = tagValue || "-";
         }

@@ -4,15 +4,16 @@
  */
 window.INDONESIA_CITIES = [
   // Aceh
-  "Banda Aceh", "Lhokseumawe", "Langsa", "Sabang",
+  "Banda Aceh", "Lhokseumawe", "Langsa", "Sabang", "Meulaboh",
   // Sumatera Utara
   "Medan", "Binjai", "Pematang Siantar", "Tanjung Balai", "Tebing Tinggi", "Padang Sidempuan",
+  "Sibolga", "Parapat", "Danau Toba", "Samosir", "Berastagi",
   // Sumatera Barat
-  "Padang", "Bukittinggi", "Payakumbuh", "Solok",
+  "Padang", "Bukittinggi", "Payakumbuh", "Solok", "Sawahlunto",
   // Riau
   "Pekanbaru", "Dumai",
   // Kepulauan Riau
-  "Batam", "Tanjung Pinang",
+  "Batam", "Tanjung Pinang", "Bintan", "Karimun",
   // Jambi
   "Jambi", "Sungai Penuh",
   // Sumatera Selatan
@@ -20,55 +21,62 @@ window.INDONESIA_CITIES = [
   // Bengkulu
   "Bengkulu",
   // Lampung
-  "Bandar Lampung", "Metro",
+  "Bandar Lampung", "Metro", "Krui",
   // Bangka Belitung
-  "Pangkal Pinang",
+  "Pangkal Pinang", "Belitung", "Tanjung Pandan",
   // DKI Jakarta
-  "Jakarta",
+  "Jakarta", "Jakarta Selatan", "Jakarta Pusat", "Jakarta Barat", "Jakarta Timur", "Jakarta Utara",
   // Banten
-  "Tangerang", "Tangerang Selatan", "Serang", "Cilegon",
+  "Tangerang", "Tangerang Selatan", "Serang", "Cilegon", "Anyer", "Pandeglang",
   // Jawa Barat
-  "Bandung", "Bekasi", "Bogor", "Depok", "Cimahi", "Cirebon", "Sukabumi", "Tasikmalaya", "Banjar", "Garut", "Karawang", "Subang",
+  "Bandung", "Bekasi", "Bogor", "Depok", "Cimahi", "Cirebon", "Sukabumi", "Tasikmalaya",
+  "Banjar", "Garut", "Karawang", "Subang", "Purwakarta", "Cianjur", "Lembang", "Pangandaran",
   // Jawa Tengah
-  "Semarang", "Solo", "Surakarta", "Salatiga", "Magelang", "Pekalongan", "Tegal", "Purwokerto", "Kudus", "Klaten", "Demak", "Cilacap", "Jepara", "Kendal",
+  "Semarang", "Solo", "Surakarta", "Salatiga", "Magelang", "Pekalongan", "Tegal",
+  "Purwokerto", "Kudus", "Klaten", "Demak", "Cilacap", "Jepara", "Kendal",
+  "Wonosobo", "Dieng", "Karanganyar", "Sragen", "Boyolali", "Rembang",
   // DI Yogyakarta
-  "Yogyakarta", "Sleman", "Bantul",
+  "Yogyakarta", "Sleman", "Bantul", "Gunung Kidul", "Kulon Progo",
   // Jawa Timur
-  "Surabaya", "Malang", "Batu", "Kediri", "Blitar", "Madiun", "Mojokerto", "Pasuruan", "Probolinggo", "Jember", "Sidoarjo", "Gresik", "Lamongan", "Tuban", "Lumajang",
+  "Surabaya", "Malang", "Batu", "Kediri", "Blitar", "Madiun", "Mojokerto",
+  "Pasuruan", "Probolinggo", "Jember", "Sidoarjo", "Gresik", "Lamongan",
+  "Tuban", "Lumajang", "Bangkalan", "Situbondo", "Banyuwangi", "Pacitan", "Tulungagung",
   // Bali
-  "Denpasar", "Badung", "Gianyar", "Tabanan", "Ubud", "Singaraja",
+  "Bali", "Denpasar", "Badung", "Gianyar", "Tabanan", "Ubud", "Singaraja",
+  "Kuta", "Seminyak", "Canggu", "Sanur", "Nusa Dua", "Jimbaran",
+  "Nusa Penida", "Nusa Lembongan", "Lovina", "Candidasa", "Amed", "Karangasem", "Klungkung",
   // NTB
-  "Mataram", "Bima", "Lombok",
+  "Mataram", "Bima", "Lombok", "Senggigi", "Gili Trawangan", "Sumbawa",
   // NTT
-  "Kupang", "Ende", "Labuan Bajo",
+  "Kupang", "Ende", "Labuan Bajo", "Flores", "Komodo", "Sumba", "Ruteng", "Maumere",
   // Kalimantan Barat
-  "Pontianak", "Singkawang",
+  "Pontianak", "Singkawang", "Ketapang",
   // Kalimantan Tengah
   "Palangka Raya",
   // Kalimantan Selatan
   "Banjarmasin", "Banjarbaru",
   // Kalimantan Timur
-  "Samarinda", "Balikpapan", "Bontang",
+  "Samarinda", "Balikpapan", "Bontang", "Berau", "Derawan",
   // Kalimantan Utara
-  "Tarakan",
+  "Tarakan", "Malinau",
   // Sulawesi Utara
-  "Manado", "Bitung", "Tomohon",
+  "Manado", "Bitung", "Tomohon", "Bunaken",
   // Sulawesi Tengah
-  "Palu",
+  "Palu", "Togian",
   // Sulawesi Selatan
-  "Makassar", "Palopo", "Parepare",
+  "Makassar", "Palopo", "Parepare", "Tana Toraja", "Bulukumba", "Maros",
   // Sulawesi Tenggara
-  "Kendari", "Baubau",
+  "Kendari", "Baubau", "Wakatobi",
   // Gorontalo
   "Gorontalo",
   // Sulawesi Barat
   "Mamuju",
   // Maluku
-  "Ambon", "Tual",
+  "Ambon", "Tual", "Banda Neira",
   // Maluku Utara
-  "Ternate", "Tidore",
+  "Ternate", "Tidore", "Morotai",
   // Papua
-  "Jayapura", "Merauke", "Sorong", "Manokwari", "Timika",
+  "Jayapura", "Merauke", "Sorong", "Manokwari", "Timika", "Raja Ampat", "Wamena", "Biak",
   // IKN
   "Nusantara (IKN)"
 ];

@@ -205,8 +205,8 @@
                 </div>
             </div>
 
-             <nav class="flex justify-center items-center h-16 border-b border-black/5 dark:border-white/10 relative">
-    <div class="flex gap-10 text-[11px] font-extrabold uppercase tracking-[0.15em]">
+             <nav class="flex justify-center items-center h-16 border-b border-black/5 dark:border-white/10 relative overflow-x-auto no-scrollbar">
+    <div class="flex gap-6 md:gap-10 text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.1em] md:tracking-[0.15em] whitespace-nowrap">
         
        <div class="relative group">
     <a href="#" class="nav-link hover:text-[#18eb9a] transition" style="text-transform: none !important;">For You</a>
@@ -651,29 +651,33 @@ function toggleMenu(element) {
     const allTags = document.querySelectorAll('.tag-pill');
     const isActive = el.classList.contains('active-pill');
 
-    // 1. Reset Semua Tombol ke Tampilan Default
+    // 1. Reset all buttons
     allTags.forEach(tag => {
-        tag.classList.remove('active-pill', 'bg-[#9147ff]', 'bg-[#8cf503]', 'text-black', 'text-white');
-        tag.classList.add('bg-opacity-5'); // Balikin ke transparan
-        
-        // Reset warna teks ke warna aslinya
-        const originalColor = tag.classList.contains('border-[#9147ff]/30') ? '#9147ff' : '#8cf503';
-        tag.style.color = originalColor; 
-        tag.style.backgroundColor = ''; // Reset inline style
-        
+        tag.classList.remove('active-pill');
+        // Reset to original border color
+        const origColor = tag.classList.contains('border-[#9147ff]/30') ? '#9147ff' : '#8cf503';
+        tag.style.color = origColor;
+        tag.style.backgroundColor = '';
+        tag.style.borderColor = '';
         tag.querySelector('.check-inline').style.width = '0px';
         tag.style.transform = 'scale(1)';
     });
 
-    // 2. Jika tombol yang diklik belum aktif, nyalakan!
+    // 2. If clicked button wasn't active, activate it
     if (!isActive) {
-        el.classList.add('active-pill', activeBg);
-        el.classList.remove('bg-opacity-5'); // Hapus transparan agar FILL solid
+        el.classList.add('active-pill');
         
-        // Paksa warna teks jadi hitam/putih agar terlihat jelas
-        el.style.color = activeText === 'text-black' ? '#000000' : '#ffffff';
+        // Map Tailwind bg class to actual hex color
+        const colorMap = {
+            'bg-[#9147ff]': '#9147ff',
+            'bg-[#8cf503]': '#8cf503'
+        };
+        const bgColor = colorMap[activeBg] || '#9147ff';
         
-        // Animasi centang & pop
+        el.style.backgroundColor = bgColor;
+        el.style.borderColor = bgColor;
+        el.style.color = '#000000';
+        
         el.querySelector('.check-inline').style.width = '16px';
         el.style.transform = 'scale(1.08)';
     }
